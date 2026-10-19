@@ -33,8 +33,12 @@ public final class LoginPage {
     }
 
     public LoginResult login(String username, String password) {
-        driver.findElement(USERNAME).sendKeys(username);
-        driver.findElement(PASSWORD).sendKeys(password);
+        if (username != null && !username.isEmpty()) {
+            driver.findElement(USERNAME).sendKeys(username);
+        }
+        if (password != null && !password.isEmpty()) {
+            driver.findElement(PASSWORD).sendKeys(password);
+        }
         driver.findElement(LOGIN_BUTTON).click();
 
         try {
@@ -50,6 +54,16 @@ public final class LoginPage {
         String message = accepted
                 ? "Login accepted"
                 : driver.findElement(ERROR).getText();
+
+        // Tạm dừng 2.5 giây khi mở giao diện để người dùng quan sát và chụp ảnh
+        if (!Boolean.parseBoolean(System.getProperty("headless", "true"))) {
+            try {
+                Thread.sleep(2500);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
         return new LoginResult(accepted, driver.getCurrentUrl(), message);
     }
 
