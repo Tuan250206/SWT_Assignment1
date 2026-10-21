@@ -78,11 +78,11 @@ public class CheckoutPage {
     public void enterInfo(String first, String last, String code) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameField));
         
-        if (!first.isEmpty() && first != null)
+        if (first != null && !first.isEmpty())
             driver.findElement(firstNameField).sendKeys(first);
-        if (!last.isEmpty() && last != null)
+        if (last != null && !last.isEmpty())
             driver.findElement(lastNameField).sendKeys(last);
-        if (!code.isEmpty() && code != null)
+        if (code != null && !code.isEmpty())
             driver.findElement(postalCodeField).sendKeys(code);
     }
 
