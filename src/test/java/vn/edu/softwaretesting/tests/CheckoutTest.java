@@ -1,76 +1,31 @@
 package vn.edu.softwaretesting.tests;
 
-// import org.junit.jupiter.api.BeforeEach;
-// import org.junit.jupiter.api.DisplayName;
-// import org.junit.jupiter.api.Test;
-// import org.junit.jupiter.params.ParameterizedTest;
-// import org.junit.jupiter.params.provider.CsvSource;
-
-// import static org.junit.jupiter.api.Assertions.assertEquals;
-// import static org.junit.jupiter.api.Assertions.assertTrue;
-// import vn.edu.softwaretesting.pages.CheckoutPage;
-
-// @DisplayName("FR-03: Checkout")
-// class CheckoutTest extends WebTestBase {
-
-//     private CheckoutPage checkoutPage;
-
-//     @BeforeEach
-//     // void goToCheckoutWithOneItem() {
-//     //     new LoginPage(driver, baseUrl).open().login("standard_user", "secret_sauce");
-//     //     new InventoryPage(driver).addToCart("sauce-labs-backpack").openCart();
-//     //     checkoutPage = new CartPage(driver).checkout();
-//     // }
-
-//     @Test
-//     @DisplayName("TC-CHK-01: main flow computes total with 8% tax")
-//     void mainFlowShowsCorrectTotal() {
-//         String total = checkoutPage
-//                 .fillInformation("An", "Nguyen", "700000")
-//                 .continueToOverviewAndReadTotal();
-//         assertEquals("Total: $32.39", total);
-//     }
-
-//     @ParameterizedTest(name = "{0}: missing field -> {4}")
-//     @CsvSource({
-//             "TC-CHK-02, '', Nguyen, 700000, First Name is required",
-//             "TC-CHK-03, An, '', 700000, Last Name is required",
-//             "TC-CHK-04, An, Nguyen, '', Postal Code is required"
-//     })
-//     void missingFieldShowsError(String id, String first, String last,
-//                                String postal, String expected) {
-//         String message = checkoutPage
-//                 .fillInformation(first, last, postal)
-//                 .continueExpectingError();
-//         assertTrue(message.contains(expected),
-//                 () -> id + " got: " + message);
-//     }
-// }
 import vn.edu.softwaretesting.core.WebTestBase;
 import vn.edu.softwaretesting.pages.CheckoutPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeEach;
 import vn.edu.softwaretesting.pages.LoginPage;
-import org.openqa.selenium.By;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import vn.edu.softwaretesting.pages.CartPage;
 
 @DisplayName("FR-03: Checkout")
 public class CheckoutTest extends WebTestBase {
+    private static final String BACKPACK = "Sauce Labs Backpack" ;
     private CheckoutPage checkoutPage;
 
     @BeforeEach
     void setupCheckout() {
         new LoginPage(driver, baseUrl).open().login("standard_user", "secret_sauce");
 
-        driver.findElement(By.id("add-to-cart-sauce-labs-backpack")).click();
-        driver.findElement(By.className("shopping_cart_link")).click();
-        driver.findElement(By.id("checkout")).click();
+        CartPage cart = new CartPage(driver);
+        cart.addToCart(BACKPACK).openCart();
 
-        checkoutPage = new CheckoutPage(driver);
+        checkoutPage = cart.checkout();
     }
 
     @Test
@@ -78,11 +33,16 @@ public class CheckoutTest extends WebTestBase {
     void testCheckoutSuccess() {
         checkoutPage.enterInfo("Tuan", "Nguyen", "700000");
         checkoutPage.clickContinue();
+
+        assertTrue(checkoutPage.isOnOverviewStep(), "Phải đang ở trang tổng quan" );
         assertEquals("Total: $32.39", checkoutPage.getTotal());
-        assertTrue(driver.getCurrentUrl().contains("checkout-step-two.html"));
+       
         checkoutPage.clickFinish();
+
         assertEquals("Thank you for your order!", checkoutPage.getCompleteMessage());
-        assertTrue(driver.getCurrentUrl().contains("checkout-complete.html"));
+        assertTrue(checkoutPage.isOrderComplete(), "Phải đang ở trang hoàn tất" );
+
+        assertFalse(checkoutPage.backToProducts().isBadgeVisible(), "Giỏ hàng phải rỗng sau khi mua" );
     }
 
     @ParameterizedTest(name = "{0}: missing field -> {4}")
@@ -103,6 +63,9 @@ public class CheckoutTest extends WebTestBase {
     @DisplayName ("TC-CHK-05: Cancel button returns to cart page")
     void testCancelCheckout() {
         checkoutPage.clickCancel();
-        assertTrue(driver.getCurrentUrl().contains("cart.html"));
+
+        CartPage cart = new CartPage (driver);
+        assertTrue(cart.cartProductNames().contains(BACKPACK), "Sản phẩm vẫn phải còn trong giỏ" );
+        assertTrue(cart.isBadgeVisible(), "Giỏ hàng phải có sản phẩm" );
     }
 }

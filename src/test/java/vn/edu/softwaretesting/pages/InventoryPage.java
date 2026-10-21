@@ -9,6 +9,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.WebElement;
 
 public final class InventoryPage {
 
@@ -45,5 +46,11 @@ public final class InventoryPage {
                 .map(element -> new BigDecimal(
                         element.getText().replace("$", "").trim()))
                 .toList();
+    }
+
+    private static final By BADGE = By.cssSelector("[data-test='shopping-cart-badge']");
+
+    public boolean isBadgeVisible() {
+        return !driver.findElements(BADGE).isEmpty();
     }
 }

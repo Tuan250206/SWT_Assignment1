@@ -88,9 +88,15 @@ public final class CartPage {
                 .toList();
     }
 
-    public void checkout() {
+    // public void checkout() {
+    //     driver.findElement(CHECKOUT).click();
+    //     wait.until(ExpectedConditions.urlContains("checkout-step-one"));
+    // }
+
+    public CheckoutPage checkout() {
         driver.findElement(CHECKOUT).click();
         wait.until(ExpectedConditions.urlContains("checkout-step-one"));
+        return new CheckoutPage(driver);
     }
 
     private void clickAndWaitForLabel(String product, String expectedLabel) {
