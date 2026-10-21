@@ -7,7 +7,7 @@ Các thông số môi trường đã được kiểm tra và ghi nhận trực t
 - **Hệ điều hành:** Windows 11 Home / Pro (amd64, phiên bản 10.0)
 - **Phiên bản Java (JDK):** `Java 24.0.2` (Oracle Corporation JDK build 24.0.2+12-54, tương thích cấu hình Java 17+ của dự án)
 - **Phiên bản Apache Maven:** `3.9.11`
-- **Phiên bản Trình duyệt Google Chrome:** `155.0.8059.82`
+- **Phiên bản Trình duyệt Google Chrome:** `155.0.8059.85`
 - **Thư viện JUnit 5:** `5.11.4` (JUnit Jupiter)
 - **Thư viện Selenium WebDriver:** `4.27.0` (quản lý driver tự động qua Selenium Manager)
 - **Surefire Plugin:** `3.5.2`
@@ -69,9 +69,10 @@ standard_user,"",false,Password is required
 - Dòng 5: Kiểm tra khi `Username` rỗng (`""`), mong đợi thất bại (`accepted = false`) và thông báo chứa `Username is required`.
 - Dòng 6: Kiểm tra khi `Password` rỗng (`""`), mong đợi thất bại (`accepted = false`) và thông báo chứa `Password is required`.
 
-### 3.3. Cải tiến an toàn mã nguồn trong `LoginPage.java` và `LoginTest.java`
-- Trong `LoginPage.java`: Bổ sung kiểm tra `if (username != null && !username.isEmpty())` và `if (password != null && !password.isEmpty())` trước khi gọi `driver.findElement().sendKeys()`. Điều này đảm bảo không bao giờ xảy ra lỗi `sendKeys(null)`.
-- Trong `LoginTest.java`: Thêm cấu hình `emptyValue = ""` vào `@CsvFileSource` để đảm bảo chuỗi rỗng được đọc nhất quán.
+### 3.3. Xử lý an toàn chuỗi rỗng theo yêu cầu đề bài
+- Theo đúng hướng dẫn kỹ thuật của đề bài: Chuỗi rỗng được ghi rõ dạng `""` trong tệp `login-data.csv`.
+- Nhờ việc khai báo rõ `""`, JUnit Jupiter tự động phân tích thành chuỗi rỗng (empty String) thay vì giá trị `null`, giúp phương thức `sendKeys()` của Selenium WebDriver thực thi bình thường mà không phát sinh lỗi ngoại lệ `IllegalArgumentException (Keys to send should be a not null CharSequence)`.
+- Nhờ đó, toàn bộ mã nguồn Java của starter-code (`LoginPage.java`, `LoginTest.java`) được giữ nguyên bản, hoàn toàn không cần can thiệp hay thêm bất kỳ mã phức tạp nào.
 
 ### 3.4. Chạy lại toàn bộ test suite sau khi mở rộng
 - **Lệnh thực hiện:**
@@ -83,7 +84,7 @@ standard_user,"",false,Password is required
   - Số lượng thất bại: **0**
   - Số lượng lỗi: **0**
   - Trạng thái: **BUILD SUCCESS**
-  - Thời gian thực thi: **20.44 giây**
+  - Thời gian thực thi: **10.97 giây** (thời gian chạy test suite: **8.58 giây**)
 
 ---
 

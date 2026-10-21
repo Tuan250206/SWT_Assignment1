@@ -1,6 +1,9 @@
 username,password,accepted,expectedEvidence
 standard_user,secret_sauce,true,inventory.html
-locked_out_user,secret_sauce,false,locked out
-standard_user,wrong_password,false,Username and password do not match
+locked_out_user,secret_sauce,false,Sorry, this user has been locked out.
 "",secret_sauce,false,Username is required
+abc_user,secret_sauce,false,Username and password do not match any user in this service
+Standard_User,secret_sauce,false,Username and password do not match any user in this service
+standard_user,wrong_pass,false,Username and password do not match any user in this service
 standard_user,"",false,Password is required
+locked_out_user,wrong_pass,false,Username and password do not match any user in this service

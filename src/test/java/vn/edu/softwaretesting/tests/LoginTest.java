@@ -25,7 +25,7 @@ class LoginTest extends WebTestBase {
     }
 
     @ParameterizedTest(name = "TC-LOGIN-{index}: user={0}, accepted={2}")
-    @CsvFileSource(resources = "/login-data.csv", numLinesToSkip = 1, emptyValue = "")
+    @CsvFileSource(resources = "/login-data.csv", numLinesToSkip = 1)
     void loginShouldMatchExpectedOutcome(
             String username,
             String password,
