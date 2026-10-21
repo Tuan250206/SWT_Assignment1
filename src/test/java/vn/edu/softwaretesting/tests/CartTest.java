@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import vn.edu.softwaretesting.core.WebTestBase;
 import vn.edu.softwaretesting.pages.CartPage;
+import vn.edu.softwaretesting.pages.InventoryPage;
 import vn.edu.softwaretesting.pages.LoginPage;
 import vn.edu.softwaretesting.pages.LoginPage.LoginResult;
 
@@ -26,18 +27,20 @@ class CartTest extends WebTestBase {
     private static final String BIKE_LIGHT = "Sauce Labs Bike Light";
     private static final String ONESIE = "Sauce Labs Onesie";
 
+    private InventoryPage inventory;
     private CartPage cart;
 
     private void loginAs(String username) {
         LoginResult result = new LoginPage(driver, baseUrl).open()
                 .login(username, PASSWORD);
         assertTrue(result.accepted(), () -> "Login failed for " + username);
+        inventory = new InventoryPage(driver);
         cart = new CartPage(driver);
     }
 
     private void addFirst(int count) {
         for (int i = 0; i < count; i++) {
-            cart.addToCart(CartPage.PRODUCTS.get(i));
+            inventory.addToCart(InventoryPage.PRODUCTS.get(i));
         }
     }
 
@@ -54,11 +57,11 @@ class CartTest extends WebTestBase {
 
         addFirst(toAdd);
         if (!toRemove.isEmpty()) {
-            cart.removeProduct(toRemove);
+            inventory.removeProduct(toRemove);
         }
 
-        assertEquals(expectedBadge, cart.badgeCount(), () -> id + ": badge");
-        assertEquals(expectedBadge > 0, cart.isBadgeVisible(), () -> id + ": badge visibility");
+        assertEquals(expectedBadge, inventory.badgeCount(), () -> id + ": badge");
+        assertEquals(expectedBadge > 0, inventory.isBadgeVisible(), () -> id + ": badge visibility");
         cart.openCart();
         List<String> names = cart.cartProductNames();
         assertEquals(expectedBadge, names.size(), () -> id + ": products in cart " + names);
@@ -74,9 +77,9 @@ class CartTest extends WebTestBase {
         loginAs("problem_user");
 
         addFirst(6);
-        cart.removeProduct(ONESIE);
+        inventory.removeProduct(ONESIE);
 
-        assertEquals(5, cart.badgeCount());
+        assertEquals(5, inventory.badgeCount());
     }
 
     @Test
@@ -87,7 +90,7 @@ class CartTest extends WebTestBase {
 
         addFirst(6);
 
-        assertEquals(6, cart.badgeCount());
+        assertEquals(6, inventory.badgeCount());
     }
 
     @Test
@@ -96,11 +99,11 @@ class CartTest extends WebTestBase {
     void problemUserRemoveOnProductsPage() {
         loginAs("problem_user");
 
-        cart.addToCart(BACKPACK);
-        cart.addToCart(BIKE_LIGHT);
-        cart.removeProduct(BACKPACK);
+        inventory.addToCart(BACKPACK);
+        inventory.addToCart(BIKE_LIGHT);
+        inventory.removeProduct(BACKPACK);
 
-        assertEquals(CartPage.ADD, cart.buttonLabel(BACKPACK));
-        assertEquals(1, cart.badgeCount());
+        assertEquals(InventoryPage.ADD, inventory.buttonLabel(BACKPACK));
+        assertEquals(1, inventory.badgeCount());
     }
 }

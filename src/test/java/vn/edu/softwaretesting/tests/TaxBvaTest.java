@@ -1,20 +1,18 @@
 package vn.edu.softwaretesting.tests;
 
 import java.util.Arrays;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.Duration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.openqa.selenium.By;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import vn.edu.softwaretesting.core.WebTestBase;
+import vn.edu.softwaretesting.pages.CartPage;
 import vn.edu.softwaretesting.pages.CheckoutPage;
+import vn.edu.softwaretesting.pages.InventoryPage;
 import vn.edu.softwaretesting.pages.LoginPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,39 +35,59 @@ class TaxBvaTest extends WebTestBase {
     @DisplayName("TC-TAX-BVA-01..06: Thuế 8% được làm tròn đúng đến cent")
     @ParameterizedTest(name = "{0}: subtotal=${2}, expected tax=${3}")
     @CsvSource(delimiter = '|', value = {
-            "TC-TAX-BVA-01|sauce-labs-fleece-jacket|49.99|4.00|53.99",
-            "TC-TAX-BVA-02|sauce-labs-fleece-jacket;sauce-labs-backpack|79.98|6.40|86.38",
-            "TC-TAX-BVA-03|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt|95.97|7.68|103.65",
-            "TC-TAX-BVA-04|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red)|111.96|8.96|120.92",
-            "TC-TAX-BVA-05|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light|121.95|9.76|131.71",
-            "TC-TAX-BVA-06|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light;sauce-labs-onesie|129.94|10.40|140.34"
+            "TC-TAX-BVA-01|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light;sauce-labs-onesie|129.94|10.40|140.34",
+            "TC-TAX-BVA-03|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red)|111.96|8.96|120.92",
+            "TC-TAX-BVA-04|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt|95.97|7.68|103.65",
+            "TC-TAX-BVA-05|sauce-labs-fleece-jacket;sauce-labs-backpack|79.98|6.40|86.38",
+            "TC-TAX-BVA-06|sauce-labs-fleece-jacket|49.99|4.00|53.99"
     })
     void taxRoundsUpNearHalfCent(String id, String productIds,
                                  String expectedSubtotal, String expectedTax,
                                  String expectedTotal) {
-        Arrays.stream(productIds.split(";"))
-                .forEach(productId -> driver
-                        .findElement(By.id("add-to-cart-" + productId))
-                        .click());
+        assertTaxCase(id, productIds, expectedSubtotal, expectedTax, expectedTotal);
+    }
 
-        driver.findElement(By.className("shopping_cart_link")).click();
-        new WebDriverWait(driver, Duration.ofSeconds(8))
-                .until(ExpectedConditions.elementToBeClickable(By.id("checkout")))
-                .click();
+    @Test
+    @Tag("known-bug")
+    @DisplayName("TC-TAX-BVA-02 [BUG-TAX-01]: Item total uses two decimal places")
+    void itemTotalIsDisplayedToTwoDecimalPlaces() {
+        assertTaxCase("TC-TAX-BVA-02",
+                "sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;"
+                        + "test.allthethings()-t-shirt-(red);sauce-labs-bike-light",
+                "121.95", "9.76", "131.71");
+    }
+
+    private void assertTaxCase(String id, String productIds,
+                               String expectedSubtotal, String expectedTax,
+                               String expectedTotal) {
+        InventoryPage inventoryPage = new InventoryPage(driver);
+        Arrays.stream(productIds.split(";"))
+                .map(TaxBvaTest::productName)
+                .forEach(inventoryPage::addToCart);
+        CartPage cartPage = new CartPage(driver);
+        cartPage.openCart();
+        cartPage.checkout();
 
         checkoutPage.enterInfo("Test", "User", "700000");
         checkoutPage.clickContinue();
 
-        assertEquals(new BigDecimal(expectedSubtotal),
-                moneyValue(checkoutPage.getItemTotal()), id + ": subtotal");
+        assertEquals("Item total: $" + expectedSubtotal,
+                checkoutPage.getItemTotal(), id + ": subtotal and formatting");
         assertEquals("Tax: $" + expectedTax,
                 checkoutPage.getTax(), id + ": thuế làm tròn");
         assertEquals("Total: $" + expectedTotal,
                 checkoutPage.getTotal(), id + ": tổng thanh toán");
     }
 
-    private BigDecimal moneyValue(String label) {
-        String amount = label.substring(label.indexOf('$') + 1);
-        return new BigDecimal(amount).setScale(2, RoundingMode.HALF_UP);
+    private static String productName(String productId) {
+        return switch (productId) {
+            case "sauce-labs-fleece-jacket" -> "Sauce Labs Fleece Jacket";
+            case "sauce-labs-backpack" -> "Sauce Labs Backpack";
+            case "sauce-labs-bolt-t-shirt" -> "Sauce Labs Bolt T-Shirt";
+            case "test.allthethings()-t-shirt-(red)" -> "Test.allTheThings() T-Shirt (Red)";
+            case "sauce-labs-bike-light" -> "Sauce Labs Bike Light";
+            case "sauce-labs-onesie" -> "Sauce Labs Onesie";
+            default -> throw new IllegalArgumentException("Unknown product id: " + productId);
+        };
     }
 }
