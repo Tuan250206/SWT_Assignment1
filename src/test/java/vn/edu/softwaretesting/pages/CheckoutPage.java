@@ -1,49 +1,5 @@
 package vn.edu.softwaretesting.pages;
 
-// import org.openqa.selenium.By;
-// import org.openqa.selenium.WebDriver;
-// import org.openqa.selenium.support.ui.ExpectedConditions;
-// import org.openqa.selenium.support.ui.WebDriverWait;
-
-// import java.time.Duration;
-
-// public final class CheckoutPage {
-//     private static final By FIRST_NAME = By.id("first-name");
-//     private static final By LAST_NAME = By.id("last-name");
-//     private static final By POSTAL = By.id("postal-code");
-//     private static final By CONTINUE = By.id("continue");
-//     private static final By ERROR = By.cssSelector("[data-test='error']");
-//     private static final By TOTAL = By.cssSelector(".summary_total_label");
-
-//     private final WebDriver driver;
-//     private final WebDriverWait wait;
-
-//     public CheckoutPage(WebDriver driver) {
-//         this.driver = driver;
-//         this.wait = new WebDriverWait(driver, Duration.ofSeconds(8));
-//     }
-
-//     public CheckoutPage fillInformation(String first, String last, String postal) {
-//         wait.until(ExpectedConditions.visibilityOfElementLocated(FIRST_NAME))
-//             .sendKeys(first);
-//         driver.findElement(LAST_NAME).sendKeys(last);
-//         driver.findElement(POSTAL).sendKeys(postal);
-//         return this;
-//     }
-
-//     public String continueExpectingError() {
-//         driver.findElement(CONTINUE).click();
-//         return wait.until(ExpectedConditions.visibilityOfElementLocated(ERROR))
-//                    .getText();
-//     }
-
-//     public String continueToOverviewAndReadTotal() {
-//         driver.findElement(CONTINUE).click();
-//         return wait.until(ExpectedConditions.visibilityOfElementLocated(TOTAL))
-//                    .getText();
-//     }
-// }
-
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.WebDriverWait;

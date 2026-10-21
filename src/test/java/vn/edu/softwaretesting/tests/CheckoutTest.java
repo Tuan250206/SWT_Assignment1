@@ -12,20 +12,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import vn.edu.softwaretesting.pages.CartPage;
+import vn.edu.softwaretesting.pages.InventoryPage;
 
 @DisplayName("FR-03: Checkout")
 public class CheckoutTest extends WebTestBase {
     private static final String BACKPACK = "Sauce Labs Backpack" ;
+
     private CheckoutPage checkoutPage;
 
     @BeforeEach
     void setupCheckout() {
-        new LoginPage(driver, baseUrl).open().login("standard_user", "secret_sauce");
+        new LoginPage(driver, baseUrl)
+                .open()
+                .login("standard_user", "secret_sauce");
 
-        CartPage cart = new CartPage(driver);
-        cart.addToCart(BACKPACK).openCart();
+        new InventoryPage(driver)
+                .addToCart(BACKPACK);
 
-        checkoutPage = cart.checkout();
+        checkoutPage = new CartPage(driver)
+                .openCart()
+                .checkout();
     }
 
     @Test
@@ -51,16 +57,18 @@ public class CheckoutTest extends WebTestBase {
             "TC-CHK-03, Tuan, '', 700000, Last Name is required",
             "TC-CHK-04, Tuan, Nguyen, '', Postal Code is required"
     })
-    @DisplayName("TC-CHK-02, TC-CHK-03, TC-CHK-04: Missing field shows error ")
-    void testMissingFieldsShowError(String id, String first, String last, String code, String expectedError) {
+    @DisplayName("TC-CHK-02..04: Missing required field shows an error")
+    void testMissingFieldsShowError(String id, String first, String last,
+                                    String code, String expectedError) {
         checkoutPage.enterInfo(first, last, code);
         checkoutPage.clickContinue();
 
-        assertTrue(checkoutPage.getErrorMessage().contains(expectedError));
+        assertTrue(checkoutPage.getErrorMessage().contains(expectedError),
+                () -> id + ": expected error containing '" + expectedError + "'");
     }
 
-    @Test 
-    @DisplayName ("TC-CHK-05: Cancel button returns to cart page")
+    @Test
+    @DisplayName("TC-CHK-05: Cancel returns to the cart")
     void testCancelCheckout() {
         checkoutPage.clickCancel();
 
