@@ -22,6 +22,8 @@ public final class CartPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
+    private static final By BADGE = By.cssSelector("[data-test='shopping-cart-badge']");
+
     public CartPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(8));
@@ -41,8 +43,13 @@ public final class CartPage {
                 .toList();
     }
 
-    public void checkout() {
+    public boolean isBadgeVisible() {
+        return !driver.findElements(BADGE).isEmpty();
+    }
+
+    public CheckoutPage checkout() {
         wait.until(ExpectedConditions.elementToBeClickable(CHECKOUT)).click();
         wait.until(ExpectedConditions.urlContains("checkout-step-one"));
+        return new CheckoutPage(driver);
     }
 }
