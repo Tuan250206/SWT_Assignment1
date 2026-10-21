@@ -65,6 +65,8 @@ public class CheckoutPage {
     private By completeMessage = By.cssSelector("[data-test='complete-header']");
     
     private By totalLabel = By.cssSelector(".summary_total_label");
+    private By itemTotalLabel = By.cssSelector(".summary_subtotal_label");
+    private By taxLabel = By.cssSelector(".summary_tax_label");
 
     private WebDriverWait wait;
 
@@ -106,5 +108,13 @@ public class CheckoutPage {
 
     public String getTotal() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(totalLabel)).getText();
+    }
+
+    public String getItemTotal() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(itemTotalLabel)).getText();
+    }
+
+    public String getTax() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(taxLabel)).getText();
     }
 }

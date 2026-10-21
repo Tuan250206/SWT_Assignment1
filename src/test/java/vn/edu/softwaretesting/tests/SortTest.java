@@ -37,21 +37,17 @@ class SortTest extends WebTestBase {
             "TC-SORT-02, za, false"
     })
     void sortByName(String id, String option, boolean ascending) {
-        // Tạo thứ tự ban đầu ngược với chế độ cần kiểm tra.
         inventoryPage.sortBy(ascending ? "za" : "az");
 
         var before = inventoryPage.names();
         assertEquals(6, before.size(), id + ": số sản phẩm ban đầu");
 
-        // Tự tính thứ tự mong đợi bằng Java.
         var expected = new ArrayList<>(before);
         expected.sort(ascending
                 ? Comparator.naturalOrder()
                 : Comparator.reverseOrder());
 
-        // Đọc kết quả thực tế sau khi website sắp xếp.
         var actual = inventoryPage.sortBy(option).names();
-
         assertEquals(expected, actual,
                 id + ": thứ tự tên sản phẩm không đúng");
     }
@@ -74,7 +70,6 @@ class SortTest extends WebTestBase {
                 : Comparator.reverseOrder());
 
         var actual = inventoryPage.sortBy(option).prices();
-
         assertEquals(expected, actual,
                 id + ": thứ tự giá sản phẩm không đúng");
     }
