@@ -16,6 +16,7 @@ import vn.edu.softwaretesting.pages.InventoryPage;
 import vn.edu.softwaretesting.pages.LoginPage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("BVA: Làm tròn thuế checkout")
@@ -68,15 +69,16 @@ class TaxBvaTest extends WebTestBase {
         cartPage.openCart();
         cartPage.checkout();
 
-        checkoutPage.enterInfo("Test", "User", "700000");
+        checkoutPage.enterInfo("Hien", "Nguyen Minh", "700000");
         checkoutPage.clickContinue();
 
-        assertEquals("Item total: $" + expectedSubtotal,
-                checkoutPage.getItemTotal(), id + ": subtotal and formatting");
-        assertEquals("Tax: $" + expectedTax,
-                checkoutPage.getTax(), id + ": thuế làm tròn");
-        assertEquals("Total: $" + expectedTotal,
-                checkoutPage.getTotal(), id + ": tổng thanh toán");
+        assertAll(id,
+                () -> assertEquals("Item total: $" + expectedSubtotal,
+                        checkoutPage.getItemTotal(), id + ": subtotal and formatting"),
+                () -> assertEquals("Tax: $" + expectedTax,
+                        checkoutPage.getTax(), id + ": thuế làm tròn"),
+                () -> assertEquals("Total: $" + expectedTotal,
+                        checkoutPage.getTotal(), id + ": tổng thanh toán"));
     }
 
     private static String productName(String productId) {
