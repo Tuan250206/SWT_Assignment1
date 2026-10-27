@@ -33,19 +33,21 @@ class TaxBvaTest extends WebTestBase {
         checkoutPage = new CheckoutPage(driver);
     }
 
-    @DisplayName("TC-TAX-BVA-01..06: Thuế 8% được làm tròn đúng đến cent")
-    @ParameterizedTest(name = "{0}: subtotal=${2}, expected tax=${3}")
+    @DisplayName("TC-TAX-BVA-01, 03..06: Kiểm tra tiền hàng, thuế và tổng thanh toán")
+    @ParameterizedTest(name = "{0}: subtotal=${4}, expected tax=${5}")
     @CsvSource(delimiter = '|', value = {
-            "TC-TAX-BVA-01|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light;sauce-labs-onesie|129.94|10.40|140.34",
-            "TC-TAX-BVA-03|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red)|111.96|8.96|120.92",
-            "TC-TAX-BVA-04|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt|95.97|7.68|103.65",
-            "TC-TAX-BVA-05|sauce-labs-fleece-jacket;sauce-labs-backpack|79.98|6.40|86.38",
-            "TC-TAX-BVA-06|sauce-labs-fleece-jacket|49.99|4.00|53.99"
+            "TC-TAX-BVA-01|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light;sauce-labs-onesie|''|6|129.94|10.40|140.34",
+            "TC-TAX-BVA-03|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;test.allthethings()-t-shirt-(red);sauce-labs-bike-light|sauce-labs-bike-light|4|111.96|8.96|120.92",
+            "TC-TAX-BVA-04|sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt|''|3|95.97|7.68|103.65",
+            "TC-TAX-BVA-05|sauce-labs-fleece-jacket;sauce-labs-backpack|''|2|79.98|6.40|86.38",
+            "TC-TAX-BVA-06|sauce-labs-fleece-jacket|''|1|49.99|4.00|53.99"
     })
-    void taxRoundsUpNearHalfCent(String id, String productIds,
+    void taxMatchesExpectedAmounts(String id, String productIds,
+                                 String removedProductId, int expectedProductCount,
                                  String expectedSubtotal, String expectedTax,
                                  String expectedTotal) {
-        assertTaxCase(id, productIds, expectedSubtotal, expectedTax, expectedTotal);
+        assertTaxCase(id, productIds, removedProductId, expectedProductCount,
+                expectedSubtotal, expectedTax, expectedTotal);
     }
 
     @Test
@@ -54,20 +56,39 @@ class TaxBvaTest extends WebTestBase {
     void itemTotalIsDisplayedToTwoDecimalPlaces() {
         assertTaxCase("TC-TAX-BVA-02",
                 "sauce-labs-fleece-jacket;sauce-labs-backpack;sauce-labs-bolt-t-shirt;"
-                        + "test.allthethings()-t-shirt-(red);sauce-labs-bike-light",
+                        + "test.allthethings()-t-shirt-(red);sauce-labs-bike-light;sauce-labs-onesie",
+                "sauce-labs-onesie", 5,
                 "121.95", "9.76", "131.71");
     }
 
     private void assertTaxCase(String id, String productIds,
+                               String removedProductId, int expectedProductCount,
                                String expectedSubtotal, String expectedTax,
                                String expectedTotal) {
         InventoryPage inventoryPage = new InventoryPage(driver);
-        Arrays.stream(productIds.split(";"))
+        assertEquals(0, inventoryPage.badgeCount(), id + ": giỏ hàng rỗng trước khi chuẩn bị");
+        var initialProducts = Arrays.stream(productIds.split(";"))
                 .map(TaxBvaTest::productName)
-                .forEach(inventoryPage::addToCart);
+                .toList();
+        initialProducts.forEach(inventoryPage::addToCart);
         CartPage cartPage = new CartPage(driver);
         cartPage.openCart();
-        cartPage.checkout();
+        assertEquals(initialProducts, cartPage.cartProductNames(),
+                id + ": sản phẩm trong giỏ trước thao tác kiểm thử");
+
+        // TC-02 và TC-03 xóa sản phẩm ngay trong giỏ theo các bước trong Excel.
+        if (!removedProductId.isEmpty()) {
+            cartPage.removeProduct(productName(removedProductId));
+        }
+        var expectedProducts = initialProducts.stream()
+                .filter(name -> removedProductId.isEmpty()
+                        || !name.equals(productName(removedProductId)))
+                .toList();
+        assertEquals(expectedProductCount, cartPage.cartProductNames().size(),
+                id + ": số sản phẩm trước khi checkout");
+        assertEquals(expectedProducts, cartPage.cartProductNames(),
+                id + ": danh sách sản phẩm trước khi checkout");
+        checkoutPage = cartPage.checkout();
 
         checkoutPage.enterInfo("Hien", "Nguyen Minh", "700000");
         checkoutPage.clickContinue();
