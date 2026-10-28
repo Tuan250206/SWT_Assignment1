@@ -1,24 +1,22 @@
-# Assignment 1 — SauceDemo (JUnit 5 + Selenium)
+# Assignment 1 — SauceDemo Test Automation (JUnit 5 + Selenium)
 
-Bộ test tự động cho https://www.saucedemo.com (FR-01..FR-04, NFR-01).
+Bộ kiểm thử tự động cho hệ thống SauceDemo (https://www.saucedemo.com) thuộc học phần Kiểm thử phần mềm.
 
-## Môi trường
+## 1. Môi trường yêu cầu
+- **Java:** JDK 17+ (đã xác thực trên JDK 17 và JDK 21)
+- **Công cụ build:** Apache Maven 3.9+
+- **Trình duyệt:** Google Chrome (phiên bản 155+)
+- **Thư viện kiểm thử:** JUnit Jupiter 5.11.4, Selenium WebDriver 4.27.0, Surefire Plugin 3.5.2
 
-- Java 17 (`maven.compiler.release = 17` trong `pom.xml`), chạy thử trên JDK 21.0.8
-- Maven 3.9.11
-- Google Chrome 156.0.8078.48 (headless)
-- Selenium WebDriver 4.27.0, JUnit Jupiter 5.11.4
-
-## Lệnh chạy
+## 2. Hướng dẫn chạy kiểm thử (Maven Commands)
+Mở Terminal tại thư mục chứa file `pom.xml` và chạy một trong các lệnh sau:
 
 ```bash
-mvn clean test                        # toàn bộ test, Chrome headless
-mvn test -Dheadless=false             # xem trình duyệt chạy
-mvn test -DexcludedGroups=known-bug   # bỏ qua các ca gắn với lỗi đã biết
-```
+# 1. Chạy bàn giao chuẩn: Bỏ qua lỗi đã biết để BUILD SUCCESS
+mvn test -DexcludedGroups=known-bug
 
-Báo cáo ghi ở `target/surefire-reports/`. Các ca mang `@Tag("known-bug")` (BUG-01, BUG-FR02-*,
-BUG-TAX-01) **cố ý FAIL** để ghi nhận lỗi hệ thống, nên `mvn clean test` sẽ kết thúc bằng
-BUILD FAILURE; dùng `-DexcludedGroups=known-bug` khi cần build xanh.
+# 2. Chạy toàn bộ bộ test (Bao gồm các test bắt lỗi hệ thống -> BUILD FAILURE theo thiết kế)
+mvn clean test
 
-Chi tiết phân tích, đặc tả và ma trận truy vết: xem `report.pdf` / `test-cases.xlsx`.
+# 3. Chạy hiển thị giao diện trình duyệt trực quan (xem thao tác tự động)
+mvn test -Dheadless=false
