@@ -1,47 +1,24 @@
-# Assignment 1 — JUnit 5/Selenium starter
+# Assignment 1 — SauceDemo (JUnit 5 + Selenium)
 
-Đây là mã minh họa đi kèm đề bài, không phải lời giải hoàn chỉnh. Sinh viên phải
-thay Page Object, dữ liệu và test theo đúng hệ thống đã đăng ký.
+Bộ test tự động cho https://www.saucedemo.com (FR-01..FR-04, NFR-01).
 
-## Yêu cầu
+## Môi trường
 
-- JDK 17 trở lên
-- Maven 3.9 trở lên
-- Chrome hoặc Firefox
+- Java 17 (`maven.compiler.release = 17` trong `pom.xml`), chạy thử trên JDK 21.0.8
+- Maven 3.9.11
+- Google Chrome 156.0.8078.48 (headless)
+- Selenium WebDriver 4.27.0, JUnit Jupiter 5.11.4
 
-Selenium Manager sẽ tự tìm hoặc tải driver tương thích trong lần chạy đầu.
-
-## Chạy test
+## Lệnh chạy
 
 ```bash
-mvn clean test
+mvn clean test                        # toàn bộ test, Chrome headless
+mvn test -Dheadless=false             # xem trình duyệt chạy
+mvn test -DexcludedGroups=known-bug   # bỏ qua các ca gắn với lỗi đã biết
 ```
 
-Chạy có giao diện trên Chrome:
+Báo cáo ghi ở `target/surefire-reports/`. Các ca mang `@Tag("known-bug")` (BUG-01, BUG-FR02-*,
+BUG-TAX-01) **cố ý FAIL** để ghi nhận lỗi hệ thống, nên `mvn clean test` sẽ kết thúc bằng
+BUILD FAILURE; dùng `-DexcludedGroups=known-bug` khi cần build xanh.
 
-```bash
-mvn test -Dheadless=false -Dbrowser=chrome
-```
-
-Chạy Firefox với một hệ thống khác:
-
-```bash
-mvn test \
-  -Dbrowser=firefox \
-  -DbaseUrl=http://localhost:8080 \
-  -Dheadless=true
-```
-
-Kết quả XML và log được tạo trong `target/surefire-reports/`.
-
-## Những điểm mẫu đang minh họa
-
-- JUnit Jupiter lifecycle (`@BeforeEach`, `@AfterEach`)
-- `@ParameterizedTest` và dữ liệu ngoài bằng `@CsvFileSource`
-- Page Object tách locator/thao tác khỏi assertion
-- explicit wait thay cho `Thread.sleep`
-- cấu hình URL, trình duyệt và chế độ headless qua system property
-
-Tài khoản trong CSV là dữ liệu kiểm thử công khai của
-[SauceDemo](https://www.saucedemo.com/). Không dùng thông tin đăng nhập thật
-trong mã nguồn hoặc tệp dữ liệu.
+Chi tiết phân tích, đặc tả và ma trận truy vết: xem `report.pdf` / `test-cases.xlsx`.
