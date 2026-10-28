@@ -20,3 +20,6 @@ mvn clean test
 
 # 3. Chạy hiển thị giao diện trình duyệt trực quan (xem thao tác tự động)
 mvn test -Dheadless=false
+
+# 4. Chạy đổi trình duyệt sang Firefox (nếu có)
+mvn test -Dbrowser=firefox
