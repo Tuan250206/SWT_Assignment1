@@ -30,7 +30,7 @@ Các thông số môi trường đã được kiểm tra và ghi nhận trực t
 - **Ý nghĩa trong dự án:**
   - Thay vì viết 5 phương thức `@Test` riêng biệt cho 5 trường hợp đăng nhập, ta chỉ cần một phương thức `loginShouldMatchExpectedOutcome(username, password, expectedAccepted, expectedEvidence)`.
   - Giảm thiểu tối đa việc lặp lại mã nguồn kiểm thử (*DRY - Don't Repeat Yourself*), giúp việc bảo trì và mở rộng thêm các ca kiểm thử mới trở nên dễ dàng.
-  - Hỗ trợ định dạng tên hiển thị sinh động qua thuộc tính `name = "TC-LOGIN-{index}: user={0}, accepted={2}"`.
+  - Hỗ trợ định dạng tên hiển thị sinh động qua thuộc tính `name = "{0}: user={1}, accepted={3}"`.
 
 ### 2.3. `@CsvFileSource`
 - **Định nghĩa:** Là annotation thuộc gói `org.junit.jupiter.params.provider.CsvFileSource`.
@@ -93,11 +93,11 @@ Dữ liệu trích xuất từ file báo cáo Surefire XML (`target/surefire-rep
 
 | STT | Tên Test Case | Dữ liệu kiểm thử | Kết quả mong đợi | Kết quả thực tế | Trạng thái | Thời gian chạy |
 | :---: | :--- | :--- | :--- | :--- | :---: | :---: |
-| 1 | `TC-LOGIN-1` | `user=standard_user, pass=secret_sauce` | accepted=true, URL chứa `inventory.html` | accepted=true, URL chứa `inventory.html` | **PASS** | 4.29s |
-| 2 | `TC-LOGIN-2` | `user=locked_out_user, pass=secret_sauce` | accepted=false, message chứa `locked out` | accepted=false, message chứa `locked out` | **PASS** | 4.61s |
-| 3 | `TC-LOGIN-3` | `user=standard_user, pass=wrong_password` | accepted=false, message chứa `do not match` | accepted=false, message chứa `do not match` | **PASS** | 3.71s |
-| 4 | `TC-LOGIN-4` | `user="", pass=secret_sauce` | accepted=false, message chứa `Username is required` | accepted=false, message chứa `Username is required` | **PASS** | 3.84s |
-| 5 | `TC-LOGIN-5` | `user=standard_user, pass=""` | accepted=false, message chứa `Password is required` | accepted=false, message chứa `Password is required` | **PASS** | 3.69s |
+| 1 | `TC-LOGIN-EP1` | `user=standard_user, pass=secret_sauce` | accepted=true, URL chứa `inventory.html` | accepted=true, URL chứa `inventory.html` | **PASS** | 4.29s |
+| 2 | `TC-LOGIN-EP2` | `user=locked_out_user, pass=secret_sauce` | accepted=false, message chứa `locked out` | accepted=false, message chứa `locked out` | **PASS** | 4.61s |
+| 3 | `TC-LOGIN-EP-PWD2` | `user=standard_user, pass=wrong_password` | accepted=false, message chứa `do not match` | accepted=false, message chứa `do not match` | **PASS** | 3.71s |
+| 4 | `TC-LOGIN-EP3` | `user="", pass=secret_sauce` | accepted=false, message chứa `Username is required` | accepted=false, message chứa `Username is required` | **PASS** | 3.84s |
+| 5 | `TC-LOGIN-EP-PWD3` | `user=standard_user, pass=""` | accepted=false, message chứa `Password is required` | accepted=false, message chứa `Password is required` | **PASS** | 3.69s |
 
 ---
 
