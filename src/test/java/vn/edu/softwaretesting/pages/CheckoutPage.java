@@ -35,12 +35,18 @@ public class CheckoutPage {
     public void enterInfo(String first, String last, String code) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameField));
         
-        if (first != null && !first.isEmpty())
-            driver.findElement(firstNameField).sendKeys(first);
-        if (last != null && !last.isEmpty())
-            driver.findElement(lastNameField).sendKeys(last);
-        if (code != null && !code.isEmpty())
-            driver.findElement(postalCodeField).sendKeys(code);
+        if (first != null){
+            driver.findElement(firstNameField).clear();
+            if(!first.isEmpty()) driver.findElement(firstNameField).sendKeys(first);
+        }
+        if (last != null){
+            driver.findElement(lastNameField).clear();
+            if(!last.isEmpty()) driver.findElement(lastNameField).sendKeys(last);
+        }
+        if (code != null){
+            driver.findElement(postalCodeField).clear();
+            if(!code.isEmpty()) driver.findElement(postalCodeField).sendKeys(code);
+        }
     }
 
     public void clickContinue() {

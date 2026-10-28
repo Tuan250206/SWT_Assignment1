@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import vn.edu.softwaretesting.pages.CartPage;
 import vn.edu.softwaretesting.pages.InventoryPage;
+import org.junit.jupiter.api.Tag;
 
 @DisplayName("FR-03: Checkout")
 public class CheckoutTest extends WebTestBase {
@@ -75,5 +76,27 @@ public class CheckoutTest extends WebTestBase {
         CartPage cart = new CartPage (driver);
         assertTrue(cart.cartProductNames().contains(BACKPACK), "Sản phẩm vẫn phải còn trong giỏ" );
         assertTrue(cart.isBadgeVisible(), "Giỏ hàng phải có sản phẩm" );
+    }
+
+    @Test
+    @DisplayName("TC-CHK-CODE-EP2: Valid alphanumeric postal code navigates to overview step")
+    void testPostalCodeAlphanumeric(){
+        checkoutPage.enterInfo("An", "Nguyen", "700000-SG");
+        checkoutPage.clickContinue();
+
+        assertTrue(checkoutPage.isOnOverviewStep(),
+                "Postal code must be valid with number and letters and to checkout-step-two");
+    }
+
+    @Test
+    @Tag("known-bug")
+    @DisplayName("TC-CHK-CODE-EP4: Postal Code is invalid with whitespace -> BUG-CHK-01")
+    void testPostalCodeWhitespaceOnly(){
+        checkoutPage.enterInfo("An", "Nguyen", "    ");
+        checkoutPage.clickContinue();
+
+        assertFalse(checkoutPage.isOnOverviewStep(),"BUG-CHK-01: System should not accept a postal code containing only whitespace");
+        assertTrue(checkoutPage.getErrorMessage().contains("Postal Code is required"),
+                "System should show a validation error and remain on checkout-step-one");
     }
 }
