@@ -1,7 +1,9 @@
 package vn.edu.softwaretesting.core;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,6 +51,15 @@ public abstract class WebTestBase {
             options.addArguments("--headless=new");
         }
         options.addArguments("--disable-search-engine-choice-screen");
+
+        Map<String, Object> prefs = new HashMap<>();
+        prefs.put("credentials_enable_service", false);
+        prefs.put("profile.password_manager_enabled", false);
+        prefs.put("profile.password_manager_leak_detection", false);
+        options.setExperimentalOption("prefs", prefs);
+
+        options.addArguments("--disable-features=PasswordCheck,PasswordLeakDetection");
+        
         return options;
     }
 
