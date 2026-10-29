@@ -23,3 +23,6 @@ mvn test -Dheadless=false
 
 # 4. Chạy đổi trình duyệt sang Firefox (nếu có)
 mvn test -Dbrowser=firefox
+
+# 5. Xóa toàn bộ ảnh chụp cũ đi để làm mới
+Remove-Item evidence\* -Force
