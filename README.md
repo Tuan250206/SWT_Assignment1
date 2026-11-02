@@ -25,6 +25,12 @@ mvn test -Dheadless=false
 mvn test -Dbrowser=firefox
 ```
 
+Xóa ảnh chụp cũ (PowerShell):
+
+```powershell
+Remove-Item evidence\* -Force
+```
+
 ## 3. Bonus: Kịch bản đọc từ CSV (data-driven mức 2)
 
 Chạy: `mvn "-Dtest=CheckoutFlowTest" test`
