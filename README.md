@@ -23,3 +23,29 @@ mvn test -Dheadless=false
 
 # 4. Chạy đổi trình duyệt sang Firefox (nếu có)
 mvn test -Dbrowser=firefox
+```
+
+## 3. Bonus: Kịch bản đọc từ CSV (data-driven mức 2)
+
+Chạy: `mvn "-Dtest=CheckoutFlowTest" test`
+
+Sửa `src/test/resources/checkout-flow.csv` để thay URL, CSS locator, dữ liệu và thứ tự bước.
+Mỗi dòng là một bước, chạy lần lượt trong cùng một trình duyệt:
+
+| Cột | Ý nghĩa |
+| --- | --- |
+| page | Tên trang để đọc log và xác định bước lỗi |
+| locator | CSS selector, ví dụ `#user-name` là phần tử có ID user-name |
+| action | `open`: mở URL; `type`: nhập; `click`: bấm; `text`: so sánh nội dung |
+| value | URL, dữ liệu nhập hoặc nội dung mong đợi |
+
+Đây là định dạng CSV đơn giản: ba cột đầu không chứa dấu phẩy, không dùng cú pháp quote CSV.
+Cột value có thể chứa dấu phẩy. URL nằm ở value của bước open; page chỉ là nhãn log.
+Đổi sang website có cùng các hành động trên chỉ cần sửa CSV. Nếu cần hành động mới
+(ví dụ upload file), phải bổ sung action trong Java.
+
+Ví dụ `Login,#user-name,type,standard_user` nghĩa là: tại trang Login,
+tìm ô có ID user-name rồi nhập standard_user.
+
+Luồng Java: mở file → bỏ tiêu đề → đọc từng dòng → tách 4 cột → thực hiện action.
+Các bước trong file là một kịch bản checkout, nên Maven báo 1 test, không phải 16 test.

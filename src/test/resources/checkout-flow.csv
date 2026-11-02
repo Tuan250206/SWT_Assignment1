@@ -1,0 +1,17 @@
+page,locator,action,value
+Login,,open,https://www.saucedemo.com/
+Login,#user-name,type,standard_user
+Login,#password,type,secret_sauce
+Login,#login-button,click,
+Products,#add-to-cart-sauce-labs-backpack,click,
+Products,.shopping_cart_link,click,
+Cart,#checkout,click,
+Information,#first-name,type,Hien
+Information,#last-name,type,Nguyen Minh
+Information,#postal-code,type,700000
+Information,#continue,click,
+Overview,.summary_subtotal_label,text,Item total: $29.99
+Overview,.summary_tax_label,text,Tax: $2.40
+Overview,.summary_total_label,text,Total: $32.39
+Overview,#finish,click,
+Complete,.complete-header,text,Thank you for your order!
