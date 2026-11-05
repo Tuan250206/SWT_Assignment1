@@ -33,19 +33,10 @@ public abstract class WebTestBase {
             default -> throw new IllegalArgumentException(
                     "Unsupported browser: " + browser);
         };
-
-        // 60s thay vì 20s: khi chạy cả bộ (39 phiên Chrome liên tiếp) renderer của Chrome
-        // có thể chậm, ném "Timed out receiving message from renderer" (lỗi môi trường, không
-        // phải bug hệ thống). Nới hạn chờ giúp loại bỏ các ERROR giả này.
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));
         driver.manage().window().setSize(
                 new org.openqa.selenium.Dimension(1440, 900));
     }
-
-    // Không quit() trình duyệt ở @AfterEach: TestWatcher chạy SAU @AfterEach nên nếu quit ở đây
-    // thì extension không còn trình duyệt để chụp ảnh khi test FAIL.
-    // Việc dọn trình duyệt do ScreenshotOnFailureExtension (gắn bằng @ExtendWith bên dưới) đảm nhận
-    // cho cả 4 trạng thái: failed / successful / aborted / disabled.
 
     private ChromeOptions chromeOptions(boolean headless) {
         ChromeOptions options = new ChromeOptions();
@@ -53,10 +44,7 @@ public abstract class WebTestBase {
             options.addArguments("--headless=new");
         }
         options.addArguments("--disable-search-engine-choice-screen");
-
-        // Các cờ chống "Timed out receiving message from renderer" khi chạy headless:
-        // Chrome tự hạ ưu tiên/treo renderer khi cửa sổ bị coi là không hiển thị, hoặc khi
-        // hết bộ nhớ chia sẻ. Tắt các cơ chế đó để trình duyệt không "ngủ" giữa test.
+        
         options.addArguments("--disable-gpu");
         options.addArguments("--disable-dev-shm-usage");
         options.addArguments("--disable-background-timer-throttling");
