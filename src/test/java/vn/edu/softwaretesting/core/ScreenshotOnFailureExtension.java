@@ -20,13 +20,11 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 
 public class ScreenshotOnFailureExtension implements TestWatcher {
-
     private static final Path SCREENSHOT_DIR = Path.of("evidence");
-    private static final DateTimeFormatter STAMP =
-            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     private static final int MAX_NAME_LENGTH = 60;
 
-    @Override
+    @Override 
     public void testFailed(ExtensionContext context, Throwable cause) {
         captureScreenshot(context);
         quitDriver(context);
@@ -51,21 +49,23 @@ public class ScreenshotOnFailureExtension implements TestWatcher {
         WebTestBase testBase = testBaseOf(context);
         WebDriver driver = testBase == null ? null : testBase.driver;
         if (driver == null) {
-            return; 
+            return;
         }
-
         try {
             waitForPageReady(driver);
-
             Files.createDirectories(SCREENSHOT_DIR);
             Path target = SCREENSHOT_DIR.resolve(fileName(context));
-            Path source = ((TakesScreenshot) driver)
-                    .getScreenshotAs(OutputType.FILE).toPath();
+            Path source = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE).toPath();
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
-            System.out.println("[screenshot] " + target.toAbsolutePath());
-        } catch (RuntimeException | IOException exception) {
-            System.out.println("[screenshot] không chụp được: " + exception.getMessage());
+            System.out.println("[Screenshot]  da chup: "+ target.toAbsolutePath());
+        } catch (RuntimeException | IOException e) {
+            System.out.println("[Screenshot]  khong chup duoc: "+ e.getMessage());
         }
+    }
+
+    private WebTestBase testBaseOf(ExtensionContext context) {
+        Object instance = context.getTestInstance().orElse(null);
+        return (instance instanceof WebTestBase testBase) ? testBase : null;
     }
 
     private void waitForPageReady(WebDriver driver) {
@@ -85,6 +85,19 @@ public class ScreenshotOnFailureExtension implements TestWatcher {
         return "complete".equals(readyState) && Boolean.TRUE.equals(imagesLoaded);
     }
 
+    private String fileName(ExtensionContext context) {
+        String testClass = context.getRequiredTestClass().getSimpleName();
+        String testMethod = context.getRequiredTestMethod().getName();
+        String displayName = sanitize(context.getDisplayName());
+        return "%s.%s_%s_%s.png".formatted(
+                testClass, testMethod, displayName, LocalDateTime.now().format(STAMP));
+    }
+    
+    private String sanitize(String raw) {
+        String cleaned = raw.replaceAll("[^A-Za-z0-9.-]+", "_");
+        return cleaned.length() <= MAX_NAME_LENGTH ? cleaned : cleaned.substring(0, MAX_NAME_LENGTH);
+    }
+
     private void quitDriver(ExtensionContext context) {
         WebTestBase testBase = testBaseOf(context);
         if (testBase == null || testBase.driver == null) {
@@ -93,30 +106,9 @@ public class ScreenshotOnFailureExtension implements TestWatcher {
         try {
             testBase.driver.quit();
         } catch (RuntimeException ignored) {
+            
         } finally {
             testBase.driver = null;
         }
-    }
-
-    private WebTestBase testBaseOf(ExtensionContext context) {
-        return context.getTestInstance()
-                .filter(WebTestBase.class::isInstance)
-                .map(WebTestBase.class::cast)
-                .orElse(null);
-    }
-
-    private String fileName(ExtensionContext context) {
-        String testClass = context.getRequiredTestClass().getSimpleName();
-        String testMethod = context.getRequiredTestMethod().getName();
-        String displayName = sanitize(context.getDisplayName());
-        return "%s.%s_%s_%s.png".formatted(
-                testClass, testMethod, displayName, LocalDateTime.now().format(STAMP));
-    }
-
-    private String sanitize(String raw) {
-        String cleaned = raw.replaceAll("[^A-Za-z0-9.-]+", "_");
-        return cleaned.length() <= MAX_NAME_LENGTH
-                ? cleaned
-                : cleaned.substring(0, MAX_NAME_LENGTH);
     }
 }
